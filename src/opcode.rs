@@ -1,8 +1,10 @@
 use crate::vm::VmError;
+use std::fmt::Display;
 
+#[derive(Debug)]
 pub enum Opcode {
-    Nop,
-    Imm,
+    Return,
+    Immi,
     Load,
     Store,
     Add,
@@ -17,8 +19,8 @@ impl TryFrom<u8> for Opcode {
 
     fn try_from(value: u8) -> Result<Self, Self::Error> {
         match value {
-            0 => Ok(Opcode::Nop),
-            1 => Ok(Opcode::Imm),
+            0 => Ok(Opcode::Return),
+            1 => Ok(Opcode::Immi),
             2 => Ok(Opcode::Load),
             3 => Ok(Opcode::Store),
             4 => Ok(Opcode::Add),
@@ -36,5 +38,23 @@ impl TryFrom<&u8> for Opcode {
 
     fn try_from(value: &u8) -> Result<Self, Self::Error> {
         Opcode::try_from(*value)
+    }
+}
+
+impl Display for Opcode {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let msg = match self {
+            Opcode::Return => "Opcode::Return",
+            Opcode::Immi => "Opcode::Immi",
+            Opcode::Load => "Opcode::Load",
+            Opcode::Store => "Opcode::Store",
+            Opcode::Add => "Opcode::Add",
+            Opcode::Div => "Opcode::Div",
+            Opcode::Mov => "Opcode::Mov",
+            Opcode::Mul => "Opcode::Mul",
+            Opcode::Sub => "Opcode::Sub",
+        };
+
+        write!(f, "{}", msg)
     }
 }

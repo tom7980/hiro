@@ -19,4 +19,8 @@ impl Block {
     pub fn get_byte(&self, index: usize) -> Option<&u8> {
         self.code.get(index)
     }
+
+    pub fn get_bytes(&self, index: usize, length: usize) -> Option<&[u8]>{
+        self.code.get(index..index+length)
+    }
 }
