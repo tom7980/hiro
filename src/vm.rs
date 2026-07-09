@@ -10,7 +10,6 @@ pub enum VmError {
     InvalidPC(usize, &'static str),
     InvalidStackAddr(usize, Opcode),
     InvalidType(Opcode, Value, Value),
-    ConversionErr(),
 }
 
 impl Display for VmError {
@@ -20,7 +19,6 @@ impl Display for VmError {
             Self::InvalidPC(pc, reason) => format!("Invalid PC [{}] - {}", pc, reason),
             Self::InvalidStackAddr(index, op) => format!("Invalid stack index [{}] - Opcode: {}", index, op),
             Self::InvalidType(op, val_a, val_b) => format!("Invalid types in opcode {} - lhs {} - rhs {}", op, val_a, val_b),
-            Self::ConversionErr() => format!("Could not convert bytes to u64 immediate value"),
         };
 
         write!(f, "Runtime Error: {}", msg)
@@ -85,8 +83,6 @@ impl Vm {
         value
     }
 
-    
-
     pub fn interpret(&mut self) -> Result<Value, VmError> {
         while let Ok(code) = self.get_op() {
             match code {
@@ -129,7 +125,12 @@ impl Vm {
 
                     self.stack[reg_c] = val_c                    
                 },
-                Opcode::Mov => todo!(),
+                Opcode::Mov => {
+                    let reg_a = self.get_reg_index()?;
+                    let reg_b = self.get_reg_index()?;
+
+                    self.stack.swap(reg_a, reg_b);
+                },
                 Opcode::Mul => {
                     let reg_a = self.get_reg_index()?;
                     let reg_b = self.get_reg_index()?;

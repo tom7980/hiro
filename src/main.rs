@@ -4,6 +4,7 @@ mod vm;
 mod value;
 mod block;
 mod opcode;
+mod scanner;
 
 fn main() {
     let mut block = block::Block::new();
