@@ -1,37 +1,18 @@
-use opcode::Opcode;
-
 mod vm;
 mod value;
 mod block;
 mod opcode;
 mod scanner;
+mod parser;
+mod ast;
 
 fn main() {
-    let mut block = block::Block::new();
+    let source = "x = 10.8.; 28; let b = 24; 10 <= 9;(bottle=87)???\n\n&&bro<peter;10+92; d => 90;";
 
-    block.write_byte(Opcode::Immi as u8, 0);
-    block.write_byte(0, 0);
-    block.write_byte(1, 0);
-    block.write_byte(0, 0);
-    block.write_byte(0, 0);
+    let lexer = scanner::Scanner::new(source); 
 
-    block.write_byte(Opcode::Immi as u8, 1);
-    block.write_byte(1, 1);
-    block.write_byte(1, 1);
-    block.write_byte(0, 1);
-    block.write_byte(0, 1);
-
-    block.write_byte(Opcode::Add as u8, 2);
-    block.write_byte(0, 2);
-    block.write_byte(1, 2);
-    block.write_byte(2, 2);
-
-    let mut vm = vm::Vm::new(block);
-
-    let output = vm.interpret();
-
-    vm.print_registers();
-
-    println!("Output value: {}", output.unwrap());
+    for token in lexer {
+        println!("{:?} - {:?} - line: {}", token.typ, token.lexeme, token.line);
+    }
 }
 
