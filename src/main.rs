@@ -8,7 +8,7 @@ mod scanner;
 mod intern;
 
 fn main() {
-    let source = "x = 10.8.; 28; let b = 24; 10 <= 9;(bottle=87)???\n\n&&bro<peter;10+92; d => 90;";
+    let source = "x = 10.8.; 28; let b = 24; 10 <= 9;(bottle=87)???\n\n&&bro<peter;10+92; d => 90; _hello _ hello_";
 
     let lexer = scanner::Scanner::new(source); 
 

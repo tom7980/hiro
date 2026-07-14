@@ -10,6 +10,7 @@ pub enum TokenType {
     TokenStar,
     TokenEq,
     TokenFwdSlash,
+    TokenBackSlash,
     TokenExclamation,
     TokenQuestion,
     TokenDot,
@@ -152,7 +153,7 @@ impl<'src> Scanner<'src> {
 
     pub fn token(&mut self) -> Token<'src> {
         macro_rules! generate_expects {
-            ($default:expr, $($val:expr,$type:expr), *) => {{
+            ($default:expr, $($val:expr, $type:expr), *) => {{
                 if let Some((_, c)) = self.cursor.peek() {
                     match c {
                         $($val => {
@@ -164,7 +165,7 @@ impl<'src> Scanner<'src> {
                 } else {
                     $default
                 }
-            }}
+            }};
         }
 
         
@@ -209,6 +210,10 @@ impl<'src> Scanner<'src> {
             ',' => TokenType::TokenComma,
             '.' => TokenType::TokenDot,
             '|' => TokenType::TokenPipe,
+            '"' => TokenType::TokenDoubleQuote,
+            '\'' => TokenType::TokenSingleQuote,
+            '\\' => TokenType::TokenBackSlash,
+            '%' => TokenType::TokenPercent,
             
             '<' => match self.expect('=') {
                 true => TokenType::TokenLessEq,
@@ -227,9 +232,14 @@ impl<'src> Scanner<'src> {
             }
 
             '&' => TokenType::TokenAmp,
-            '_' => TokenType::TokenUnderscore,
+            '_' => {
+                match self.cursor.peek() {
+                    Some((_, c)) if c.is_alphabetic() => self.get_ident(),
+                    _ => TokenType::TokenUnderscore
+                }
+            }
 
-            _c @ '0' ..= '9' => self.get_number(),
+            _c @ '0' ..= '9' => self.get_number(), // Do other number types too
 
             c if c.is_alphabetic() => self.get_ident(),
 
