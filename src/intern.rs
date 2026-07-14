@@ -2,31 +2,36 @@ use hashbrown::hash_table::Entry;
 use hashbrown::{HashTable, DefaultHashBuilder};
 use std::hash::BuildHasher;
 
-#[derive(Hash, PartialEq, Eq, Clone)]
+#[derive(Hash, PartialEq, Eq, Clone, Copy)]
 struct Span { start: u32, end: u32 }
 
-struct Interner {
+pub struct Interner<S = DefaultHashBuilder> {
     map: HashTable<(Span, u32)>,
     vec: Vec<Span>,
     buf: String,
+    hash_builder: S
 }
 
-impl Interner {
+impl Interner<DefaultHashBuilder> {
+    pub fn with_capacity(cap: usize) -> Self {
+        Self::with_cap_and_hash_builder(cap, DefaultHashBuilder::default())
+    }
+}
 
-    pub fn with_capacity(cap: usize) -> Interner {
-        let cap = cap.next_power_of_two();
+impl<S: BuildHasher> Interner<S> {
+    pub fn with_cap_and_hash_builder(cap: usize, hash_builder: S) -> Interner<S> {
         Interner {
-            map: HashMap::default(),
+            map: HashTable::default(),
             vec: Vec::new(),
             buf: String::with_capacity(cap),
+            hash_builder
         }
     }
     
     pub fn intern(&mut self, name: &str) -> u32 {
-        let hasher = DefaultHashBuilder::default();
-        let hash = hasher.hash_one(name);
+        let hash = self.hash_builder.hash_one(name);
 
-        let eq = |&(span, _)| {
+        let eq = |&(span, _): &(Span, u32)| -> bool {
             let lo = span.start as usize;
             let hi = span.end as usize;
             if let Some(substr) = self.buf.get(lo..hi) {
@@ -36,11 +41,11 @@ impl Interner {
             }
         };
 
-        let hash_fun = |&(span, _)| {
+        let hash_fun = |&(span, _): &(Span, u32)| -> u64 {
             let lo = span.start as usize;
             let hi = span.end as usize;
             if let Some(substr) = self.buf.get(lo..hi) {
-                hasher.hash_one(substr)
+                self.hash_builder.hash_one(substr)
             } else {
                 0
             }
@@ -54,8 +59,8 @@ impl Interner {
                 let end = self.buf.len() as u32;
         
                 let span = Span { start, end };
-                let idx = self.map.len() as u32;
-                self.map.insert(span.clone(), idx);
+                let idx = self.vec.len() as u32;
+                view.insert((span.clone(), idx));
                 self.vec.push(span.clone());
                 idx
             }
@@ -65,5 +70,20 @@ impl Interner {
     pub fn lookup(&self, idx: u32) -> &str {
         let Span { start, end } = self.vec[idx as usize];
         &self.buf[start as usize..end as usize]
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_interned_equality() {
+        let mut interner = Interner::with_capacity(256);
+
+        let one = interner.intern("test");
+        let two = interner.intern("test");
+        assert_eq!(interner.lookup(one), interner.lookup(two));
+        assert_eq!(one, two);
     }
 }

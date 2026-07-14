@@ -249,6 +249,7 @@ impl<'src> Scanner<'src> {
             match lexeme {
                 "let" => token_type = TokenType::TokenLet,
                 "fn" => token_type = TokenType::TokenFn,
+                "type" => token_type = TokenType::TokenTyp,
                 "true" => token_type = TokenType::TokenLiteral { kind: LiteralKind::Bool },
                 "false" => token_type = TokenType::TokenLiteral { kind: LiteralKind::Bool },
                 _ => ()

@@ -3,8 +3,8 @@ mod value;
 mod block;
 mod opcode;
 mod scanner;
-mod parser;
-mod ast;
+// mod parser;
+// mod ast;
 mod intern;
 
 fn main() {
@@ -15,5 +15,12 @@ fn main() {
     for token in lexer {
         println!("{:?} - {:?} - line: {}", token.typ, token.lexeme, token.line);
     }
+
+    let mut interner = intern::Interner::with_capacity(256);
+
+    let one = interner.intern("test");
+    let two = interner.intern("test");
+
+    println!("{} - {}", one, two);
 }
 
