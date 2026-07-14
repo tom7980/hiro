@@ -2,11 +2,13 @@ use hashbrown::hash_table::Entry;
 use hashbrown::{HashTable, DefaultHashBuilder};
 use std::hash::BuildHasher;
 
+pub struct StringId(u32);
+
 #[derive(Hash, PartialEq, Eq, Clone, Copy)]
 struct Span { start: u32, end: u32 }
 
 pub struct Interner<S = DefaultHashBuilder> {
-    map: HashTable<(Span, u32)>,
+    map: HashTable<(Span, StringId)>,
     vec: Vec<Span>,
     buf: String,
     hash_builder: S
@@ -23,12 +25,12 @@ impl<S: BuildHasher> Interner<S> {
         Interner {
             map: HashTable::default(),
             vec: Vec::new(),
-            buf: String::with_capacity(cap),
+            buf: String::with_capacity(cap), // Probably update this to an arena of some sort in the future 
             hash_builder
         }
     }
     
-    pub fn intern(&mut self, name: &str) -> u32 {
+    pub fn intern(&mut self, name: &str) -> StringId {
         let hash = self.hash_builder.hash_one(name);
 
         let eq = |&(span, _): &(Span, u32)| -> bool {
@@ -59,7 +61,7 @@ impl<S: BuildHasher> Interner<S> {
                 let end = self.buf.len() as u32;
         
                 let span = Span { start, end };
-                let idx = self.vec.len() as u32;
+                let idx = StringId(self.vec.len() as u32);
                 view.insert((span.clone(), idx));
                 self.vec.push(span.clone());
                 idx
@@ -67,8 +69,8 @@ impl<S: BuildHasher> Interner<S> {
         }        
     }
     
-    pub fn lookup(&self, idx: u32) -> &str {
-        let Span { start, end } = self.vec[idx as usize];
+    pub fn lookup(&self, idx: StringId) -> &str {
+        let Span { start, end } = self.vec[idx.0 as usize];
         &self.buf[start as usize..end as usize]
     }
 }

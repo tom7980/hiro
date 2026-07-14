@@ -3,8 +3,8 @@ mod value;
 mod block;
 mod opcode;
 mod scanner;
-// mod parser;
-// mod ast;
+mod parser;
+mod ast;
 mod intern;
 
 fn main() {

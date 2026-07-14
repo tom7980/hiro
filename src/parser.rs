@@ -1,6 +1,8 @@
-use crate::{block, scanner};
+use crate::{scanner, ast, intern};
 
 struct Parser<'src> {
     lexer: scanner::Scanner<'src>,
-    block: block::Block
+    module: ast::Module,
+    current_id: u32,
+    interner: intern::Interner
 }
